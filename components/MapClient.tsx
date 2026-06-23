@@ -8,9 +8,9 @@ import { useEffect } from 'react'
 
 const getClassificationColor = (classification: string) => {
   switch (classification) {
-    case 'A': return '#10B981' // Verde esmeralda
-    case 'AA': return '#FACC15' // Amarillo claro
-    case 'AAA': return '#EF4444' // Rojo
+    case 'Oro': return '#FACC15' // Dorado
+    case 'Plata': return '#94A3B8' // Plateado
+    case 'Bronce': return '#D97706' // Bronce
     default: return '#64748B' // Gris
   }
 }
@@ -18,10 +18,11 @@ const getClassificationColor = (classification: string) => {
 const createCustomIcon = (store: Store, isSelected: boolean) => {
   const color = getClassificationColor(store.classification)
   const isSelectedClass = isSelected ? 'ring-4 ring-white animate-pulse' : ''
+  const initial = store.classification ? store.classification.charAt(0).toUpperCase() : ''
   
   const html = `
     <div style="background-color: ${color};" class="w-[28px] h-[28px] rounded-full border-[2px] border-white flex items-center justify-center text-white font-bold text-xs shadow-lg ${isSelectedClass}">
-      ${store.classification}
+      ${initial}
     </div>
   `
   return divIcon({

@@ -1,25 +1,36 @@
 import Papa from 'papaparse'
-import { Store } from './types'
+import { Store, Classification } from './types'
 
 export async function loadStores(): Promise<Store[]> {
   try {
-    const res = await fetch('/data/stores.csv')
+    const res = await fetch('/data/RUTERO%20M8650%20ANDREA%20(1).csv?t=' + Date.now())
     const text = await res.text()
     
-    const { data } = Papa.parse(text, { header: true, skipEmptyLines: true })
+    const { data } = Papa.parse(text, { header: true, skipEmptyLines: true, delimiter: ';' })
     
     return (data as any[])
-      .filter(row => row['Coord. Geocaptura 2'] && row['Coord. Geocaptura 1'])
-      .map(row => ({
-        code: String(row['Código'] || '').trim(),
-        name: String(row['Nombre del Cliente'] || '').trim(),
-        route: String(row['Ruta '] || '').trim(),
-        address: String(row['Dirección'] || '').trim(),
-        lng: parseFloat(row['Coord. Geocaptura 1']),
-        lat: parseFloat(row['Coord. Geocaptura 2']),
-        lastMonthSales: parseInt(String(row['Venta ultimo mes '] || '').replace(/\./g, '').trim()) || 0,
-        classification: String(row['Clasificacion'] || '').trim() as Store['classification'],
-      }))
+      .filter(row => row['Latitud'] && row['Longitud'])
+      .map((row, index) => {
+        const rawSales = String(row[' Venta Mayo   '] || '');
+        const cleanSales = rawSales.replace(/\$|\.| /g, '').trim();
+        const salesVolume = parseInt(cleanSales, 10) || 0;
+
+        let classification: Classification = 'Bronce';
+        if (salesVolume >= 1000000) classification = 'Oro';
+        else if (salesVolume >= 300000) classification = 'Plata';
+
+        return {
+          code: String(row['Cod. cli.'] || index),
+          name: String(row['Nombre negocio'] || '').trim(),
+          route: String(row['Dia Visita'] || '').trim(),
+          address: String(row['Direcciones'] || '').trim(),
+          neighborhood: String(row['Barrio'] || '').trim(),
+          lng: parseFloat(row['Longitud'].replace(',', '.')),
+          lat: parseFloat(row['Latitud'].replace(',', '.')),
+          lastMonthSales: salesVolume,
+          classification,
+        }
+      })
   } catch (error) {
     console.error("Error loading stores:", error)
     return []

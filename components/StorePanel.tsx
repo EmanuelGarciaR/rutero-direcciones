@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Store } from '@/lib/types'
 import gsap from 'gsap'
-import { X, MapPin, Receipt, Hash } from 'lucide-react'
+import { X, MapPin, Receipt, Hash, Map } from 'lucide-react'
 
 const formatCOP = (val: number) => {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(val)
@@ -11,9 +11,9 @@ const formatCOP = (val: number) => {
 
 const getClassificationColor = (classification: string) => {
   switch (classification) {
-    case 'A': return '#10B981'
-    case 'AA': return '#FACC15'
-    case 'AAA': return '#EF4444'
+    case 'Oro': return '#FACC15'
+    case 'Plata': return '#94A3B8'
+    case 'Bronce': return '#D97706'
     default: return '#64748B'
   }
 }
@@ -25,7 +25,7 @@ export default function StorePanel({ store, onClose }: { store: Store | null, on
   const [displayStore, setDisplayStore] = useState<Store | null>(null)
 
   // Maximo ventas del dataset aprox
-  const maxSales = 7000000 
+  const maxSales = 11000000 
 
   useEffect(() => {
     if (store) {
@@ -131,6 +131,16 @@ export default function StorePanel({ store, onClose }: { store: Store | null, on
               <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Dirección</p>
               <p className="text-slate-200 font-medium">{displayStore.address}</p>
               <p className="text-slate-500 text-sm mt-1">{displayStore.route}</p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div className="mt-1 w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0 text-slate-400">
+              <Map size={16} />
+            </div>
+            <div>
+              <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Barrio</p>
+              <p className="text-slate-200 font-medium">{displayStore.neighborhood || 'No registrado'}</p>
             </div>
           </div>
 
